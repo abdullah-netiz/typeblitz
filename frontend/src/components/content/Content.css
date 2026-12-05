@@ -564,3 +564,10 @@
   .home-scores { grid-template-columns: 1fr; }
   .home-scores > div + div { padding-left: 0; border-left: none; border-top: 1px solid var(--rule); }
 }
+
+/* Homepage additions: ways to play + latest updates */
+.home-play { margin-top: 2.6rem; }
+.home-updates { margin-top: 3rem; }
+.home-updates .updates li { grid-template-columns: 9rem 1fr; padding: 1rem 0; }
+.home-updates .ledger-title { font-size: 1.08rem; }
+.home-updates .ledger-dek { font-size: 0.92rem; }

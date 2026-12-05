@@ -1,5 +1,7 @@
 import { GUIDES, getGuide, AUTHOR } from './guides';
 import { DRILLS, getDrill } from './drills';
+import { MODES, modeForPath } from './modes';
+import { UPDATES, getUpdate } from './updates';
 
 export const SITE = 'https://www.typeblitz.app';
 export const SITE_NAME = 'TypeBlitz';
@@ -23,6 +25,10 @@ const LEGAL: Record<string, { title: string; description: string }> = {
 export function allStaticPaths(): string[] {
   return [
     '/',
+    '/modes',
+    ...MODES.map((m) => m.path),
+    '/updates',
+    ...UPDATES.map((u) => `/updates/${u.slug}`),
     '/guides',
     ...GUIDES.map((g) => `/guides/${g.slug}`),
     '/drills',
@@ -53,6 +59,33 @@ export function getRouteMeta(path: string): RouteMeta {
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
       },
     };
+  }
+  const mode = modeForPath(path);
+  if (mode) return { ...base, title: mode.title, description: mode.description };
+  if (path === '/modes') {
+    return { ...base, title: 'Typing Modes: Live Races, Daily Challenge, Games and Custom Text', description: 'Every way to play on TypeBlitz: live multiplayer typing races, a shared daily passage, the Word Rain arcade game, custom text practice, code modes and drills.' };
+  }
+  if (path === '/updates') {
+    return { ...base, title: 'Updates and Changelog', description: 'What has changed on TypeBlitz and when: new modes, guides, features and fixes, newest first.' };
+  }
+  if (path.startsWith('/updates/')) {
+    const u = getUpdate(path.slice(9));
+    if (u) {
+      return {
+        ...base,
+        title: u.title,
+        description: u.summary,
+        jsonLd: {
+          '@context': 'https://schema.org',
+          '@type': 'BlogPosting',
+          headline: u.title,
+          description: u.summary,
+          datePublished: u.date,
+          publisher: { '@type': 'Organization', name: SITE_NAME, url: SITE },
+          mainEntityOfPage: `${SITE}${path}`,
+        },
+      };
+    }
   }
   if (path === '/guides') {
     return { ...base, title: 'Typing Guides: Technique, Measurement, Hardware and Ergonomics', description: 'In-depth guides on touch typing, how WPM is measured, breaking plateaus, typing code, keyboard layouts, switches and desk ergonomics.' };

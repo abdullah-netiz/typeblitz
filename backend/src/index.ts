@@ -6,6 +6,8 @@ import { connectDB } from './config/db';
 import { connectRedis } from './config/redis';
 
 import resultRoutes from './routes/resultRoutes';
+import dailyRoutes from './routes/dailyRoutes';
+import { attachRaceServer, raceStats } from './race/raceServer';
 
 // Load env vars
 dotenv.config();
@@ -65,6 +67,14 @@ const allowedOrigins = Array.from(new Set([...defaultAllowedOrigins, ...envOrigi
 
 // CORS configuration supporting custom domains, Vercel preview URLs, and localhost
 // (In Express 5, app.use(cors(...)) handles both regular and OPTIONS preflight requests)
+function isAllowedOrigin(origin: string): boolean {
+  const isExplicitlyAllowed = allowedOrigins.includes(origin);
+  const isTypeblitzDomain = /^https:\/\/(www\.)?typeblitz\.app$/.test(origin);
+  const isVercelDomain = /^https:\/\/[a-zA-Z0-9_-]+(\.vercel\.app)$/.test(origin);
+  const isLocalhost = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+  return isExplicitlyAllowed || isTypeblitzDomain || isVercelDomain || isLocalhost;
+}
+
 app.use(
   cors({
     origin: (origin, callback) => {
@@ -73,12 +83,7 @@ app.use(
         return callback(null, true);
       }
 
-      const isExplicitlyAllowed = allowedOrigins.includes(origin);
-      const isTypeblitzDomain = /^https:\/\/(www\.)?typeblitz\.app$/.test(origin);
-      const isVercelDomain = /^https:\/\/[a-zA-Z0-9_-]+(\.vercel\.app)$/.test(origin);
-      const isLocalhost = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
-
-      if (isExplicitlyAllowed || isTypeblitzDomain || isVercelDomain || isLocalhost) {
+      if (isAllowedOrigin(origin)) {
         return callback(null, true);
       }
 
@@ -95,12 +100,20 @@ app.use(express.json());
 
 // Mount Routes
 app.use('/api/results', resultRoutes);
+app.use('/api/daily', dailyRoutes);
+
+app.get('/api/race/stats', (_req, res) => {
+  res.status(200).json(raceStats());
+});
 
 app.get('/health', (_req, res) => {
   res.status(200).json({ status: 'ok', message: 'Typeblitz backend is running.' });
 });
 
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
+
+// Live races share the HTTP server; browsers must come from an allowed origin.
+attachRaceServer(server, (origin) => Boolean(origin) && isAllowedOrigin(origin as string));

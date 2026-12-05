@@ -11,6 +11,7 @@ import Link from './components/content/Link';
 import { navigate, useLocation } from './router';
 import { getRouteMeta, fullTitle, SITE } from './content/routes';
 import { getDrill, generateDrillWords } from './content/drills';
+import { publishAuth } from './authStore';
 import GtaViceAnimation from './components/GtaViceAnimation';
 import './components/SkeletonLoader.css';
 import { useAuth } from './context/AuthContext';
@@ -116,6 +117,11 @@ function App() {
   const activeView = viewForPath(path);
   const setActiveView = useCallback((v: Exclude<View, 'content'>) => navigate(v === 'test' ? '/' : `/${v}`), []);
   const activeDrill = activeView === 'test' ? getDrill(search.get('drill')) : undefined;
+
+  // Let mode pages (which avoid importing Firebase) see who is signed in
+  useEffect(() => {
+    publishAuth(user ? { name: user.displayName || 'Typist', getToken: () => user.getIdToken() } : null);
+  }, [user]);
 
   // Keep <title>, description, canonical and robots in step with the URL
   useEffect(() => {
@@ -385,7 +391,7 @@ function App() {
     }
 
     if (activeView !== 'test') {
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' && activeView !== 'content') {
         e.preventDefault();
         setActiveView('test');
       }
@@ -699,6 +705,17 @@ function App() {
               <span>Test</span>
             </Link>
             <Link
+              href="/multiplayer"
+              className={`nav-tab-btn ${path.startsWith('/multiplayer') ? 'active' : ''}`}
+              title="Live races"
+            >
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M4 22V4" />
+                <path d="M4 4h13l-2 4 2 4H4" />
+              </svg>
+              <span>Race</span>
+            </Link>
+            <Link
               href="/guides"
               className={`nav-tab-btn ${path.startsWith('/guides') ? 'active' : ''}`}
               title="Typing guides"
@@ -710,16 +727,17 @@ function App() {
               <span>Guides</span>
             </Link>
             <Link
-              href="/drills"
-              className={`nav-tab-btn ${path.startsWith('/drills') ? 'active' : ''}`}
-              title="Practice drills"
+              href="/modes"
+              className={`nav-tab-btn ${['/modes', '/daily', '/text-practice', '/drills'].some((p) => path.startsWith(p)) || path.startsWith('/games') ? 'active' : ''}`}
+              title="All modes"
             >
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="12" r="9" />
-                <circle cx="12" cy="12" r="5" />
-                <circle cx="12" cy="12" r="1" />
+                <rect x="3" y="3" width="7" height="7" rx="1" />
+                <rect x="14" y="3" width="7" height="7" rx="1" />
+                <rect x="3" y="14" width="7" height="7" rx="1" />
+                <rect x="14" y="14" width="7" height="7" rx="1" />
               </svg>
-              <span>Drills</span>
+              <span>Modes</span>
             </Link>
             <Link
               href="/leaderboard"
@@ -1070,12 +1088,16 @@ function App() {
           <a href="https://www.patreon.com/cw/typeblitz" target="_blank" rel="noopener noreferrer" className="patreon"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M0 .48v23.04h4.22V.48zm15.385 0c-4.764 0-8.641 3.88-8.641 8.65 0 4.755 3.877 8.623 8.641 8.623 4.75 0 8.615-3.868 8.615-8.623 0-4.77-3.865-8.65-8.615-8.65z"/></svg> Support</a>
         </div>
         <div className="footer-info">
+          <Link href="/modes">Modes</Link>
+          <Link href="/multiplayer">Live races</Link>
+          <Link href="/daily">Daily Challenge</Link>
           <Link href="/guides">Guides</Link>
           <Link href="/drills">Drills</Link>
           <Link href="/tools/wpm-calculator">WPM calculator</Link>
           <Link href="/glossary">Glossary</Link>
           <Link href="/faq">FAQ</Link>
           <Link href="/about">About</Link>
+          <Link href="/updates">Updates</Link>
           <Link href="/privacy">Privacy</Link>
           <Link href="/terms">Terms</Link>
           <Link href="/security">Security</Link>

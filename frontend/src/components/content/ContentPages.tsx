@@ -5,6 +5,9 @@ import Prose, { Inline } from './Prose';
 import { parseProse } from './proseParse';
 import AdSense from '../AdSense';
 import LegalPage, { type LegalPageType } from '../LegalPage';
+import { ModePage, ModesHub, UpdatesIndex, UpdatePage, ModeCards } from './ModePages';
+import { MODES, modeForPath } from '../../content/modes';
+import { UPDATES, getUpdate } from '../../content/updates';
 import { GUIDES, getGuide, readingMinutes, AUTHOR, type Guide } from '../../content/guides';
 import { DRILLS, getDrill } from '../../content/drills';
 import { GLOSSARY, FAQ, BENCHMARKS } from '../../content/reference';
@@ -434,6 +437,12 @@ export function HomeContent() {
         </p>
       </div>
 
+      <div className="home-play">
+        <h2 className="home-h2">Ways to play</h2>
+        <ModeCards modes={MODES} />
+        <p className="home-more"><Link href="/modes">All modes, including code and Zen →</Link></p>
+      </div>
+
       <div className="home-scores">
         <div>
           <span className="home-score-label">WPM</span>
@@ -492,6 +501,22 @@ export function HomeContent() {
         </div>
       </div>
 
+      <div className="home-updates">
+        <h2 className="home-h2">Latest updates</h2>
+        <ol className="updates">
+          {UPDATES.slice(0, 3).map((u) => (
+            <li key={u.slug}>
+              <time dateTime={u.date}>{fmtDate(u.date)}</time>
+              <Link href={`/updates/${u.slug}`} className="updates-link">
+                <span className="ledger-title">{u.title}</span>
+                <span className="ledger-dek">{u.summary}</span>
+              </Link>
+            </li>
+          ))}
+        </ol>
+        <p className="home-more"><Link href="/updates">Full changelog →</Link></p>
+      </div>
+
       <div className="home-faq">
         <h2 className="home-h2">Quick answers</h2>
         {FAQ.slice(0, 5).map((f) => (
@@ -524,6 +549,11 @@ export function NotFound() {
 const LEGAL_PAGES: LegalPageType[] = ['privacy', 'terms', 'security', 'contact'];
 
 export function ContentRoute({ path }: { path: string }) {
+  const mode = modeForPath(path);
+  if (mode) return <ModePage id={mode.id} />;
+  if (path === '/modes') return <ModesHub />;
+  if (path === '/updates') return <UpdatesIndex />;
+  if (path.startsWith('/updates/') && getUpdate(path.slice(9))) return <UpdatePage slug={path.slice(9)} />;
   if (path === '/guides') return <GuidesIndex />;
   if (path.startsWith('/guides/')) return <GuidePage slug={path.slice(8)} />;
   if (path === '/drills') return <DrillsIndex />;

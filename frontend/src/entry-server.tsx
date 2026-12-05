@@ -13,18 +13,23 @@ export { GUIDES } from './content/guides';
 
 const NAV = [
   ['/', 'Test'],
+  ['/multiplayer', 'Race'],
+  ['/modes', 'Modes'],
   ['/guides', 'Guides'],
-  ['/drills', 'Drills'],
   ['/leaderboard', 'Leaderboard'],
 ];
 
 const FOOTER = [
+  ['/modes', 'Modes'],
+  ['/multiplayer', 'Live races'],
+  ['/daily', 'Daily Challenge'],
   ['/guides', 'Guides'],
   ['/drills', 'Drills'],
   ['/tools/wpm-calculator', 'WPM calculator'],
   ['/glossary', 'Glossary'],
   ['/faq', 'FAQ'],
   ['/about', 'About'],
+  ['/updates', 'Updates'],
   ['/privacy', 'Privacy'],
   ['/terms', 'Terms'],
   ['/security', 'Security'],
