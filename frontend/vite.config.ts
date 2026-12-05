@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-export default defineConfig({
+export default defineConfig(({ isSsrBuild }) => ({
   plugins: [react()],
   build: {
     target: 'esnext',
@@ -9,11 +9,13 @@ export default defineConfig({
     sourcemap: false, // Disables source maps so raw code is never exposed in browser DevTools
     cssCodeSplit: true,
     rollupOptions: {
-      output: {
-        manualChunks: {
-          firebase: ['firebase/app', 'firebase/auth'],
-        },
-      },
+      output: isSsrBuild
+        ? {}
+        : {
+            manualChunks: {
+              firebase: ['firebase/app', 'firebase/auth'],
+            },
+          },
     },
   },
   esbuild: {
@@ -21,4 +23,4 @@ export default defineConfig({
     drop: process.env.NODE_ENV === 'production' ? ['console', 'debugger'] : [],
     legalComments: 'none',
   },
-});
+}));

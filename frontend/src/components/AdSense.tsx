@@ -16,8 +16,11 @@ const ADSENSE_SLOT = '9920319019';
 export default function AdSense({ className = '' }: AdSenseProps) {
   const adRef = useRef<HTMLModElement>(null);
 
+  const pushedRef = useRef(false);
+
   useEffect(() => {
-    if (!adRef.current) return;
+    if (!adRef.current || pushedRef.current) return;
+    pushedRef.current = true;
 
     try {
       (window.adsbygoogle = window.adsbygoogle || []).push({});
@@ -28,6 +31,7 @@ export default function AdSense({ className = '' }: AdSenseProps) {
 
   return (
     <div className={`adsense-container ${className}`.trim()} aria-label="Advertisement">
+      <span className="ad-label">Advertisement</span>
       <ins
         ref={adRef}
         className="adsbygoogle"

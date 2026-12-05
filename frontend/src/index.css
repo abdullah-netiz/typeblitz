@@ -2,18 +2,18 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
 :root {
-  /* Default: Midnight Cyber Theme */
-  --bg-color: #0B0F19;
-  --bg-surface: #111827;
-  --main-color: #06B6D4; /* Cyan */
-  --main-color-dim: rgba(6, 182, 212, 0.15);
-  --caret-color: #06B6D4;
-  --sub-color: #475569;
-  --text-dim: #64748B;
-  --text-color: #E2E8F0;
-  --error-color: #F43F5E; /* Crimson Rose (non-vibrating) */
-  --error-extra-color: #BE123C;
-  --accent-color: #06B6D4;
+  /* Default: Botanical Olive (matches DEFAULT_THEME so prerendered pages paint correctly) */
+  --bg-color: #191E1A;
+  --bg-surface: #222923;
+  --main-color: #98C379;
+  --main-color-dim: #98C3791a;
+  --caret-color: #98C379;
+  --sub-color: #4B5E52;
+  --text-dim: #6C8375;
+  --text-color: #E3E8E3;
+  --error-color: #E06C75;
+  --error-extra-color: #BE5059;
+  --accent-color: #98C379;
   --font-mono: 'Roboto Mono', monospace;
   --font-sans: 'Inter', -apple-system, sans-serif;
   --transition-smooth: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
@@ -1618,4 +1618,42 @@ body {
   letter-spacing: 0.5px;
   text-shadow: 0 0 4px rgba(0, 0, 0, 0.6);
   box-shadow: 0 0 8px rgba(255, 42, 133, 0.4);
+}
+
+/* --- Drill banner (shown when the test runs a drill via /?drill=slug) --- */
+.drill-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem 0.9rem;
+  justify-content: center;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  color: var(--text-dim);
+  margin-bottom: 0.9rem;
+}
+.drill-banner a { color: var(--text-color); text-decoration: none; font-weight: 600; }
+.drill-banner a:hover { color: var(--main-color); }
+.drill-banner-label {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--bg-color);
+  background: var(--main-color);
+  padding: 0.12rem 0.45rem;
+}
+.drill-banner .drill-banner-exit { font-weight: 400; color: var(--text-dim); font-size: 0.78rem; }
+
+/* Footer links are now anchors as well as buttons */
+.footer-info a { color: inherit; text-decoration: none; }
+.footer-info { flex-wrap: wrap; gap: 0.5rem 1.15rem; justify-content: flex-end; }
+.footer-info a:hover { color: var(--text-dim); }
+@media (max-width: 768px) { .footer-info { justify-content: center; } }
+a.nav-tab-btn, a.logo { text-decoration: none; }
+a.logo { color: var(--text-color); }
+@media (max-width: 560px) {
+  .nav-tab-btn svg + span { display: none; }
+  .nav-tab-btn { padding: 0.45rem 0.55rem; }
+  .header-left { gap: 0.6rem; min-width: 0; }
 }

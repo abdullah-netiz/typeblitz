@@ -4,7 +4,7 @@ export type LegalPageType = 'privacy' | 'terms' | 'security' | 'contact';
 
 interface LegalPageProps {
   page: LegalPageType;
-  onBack: () => void;
+  onBack?: () => void;
 }
 
 const pageDetails: Record<LegalPageType, { title: string; intro: string }> = {
@@ -32,10 +32,12 @@ export default function LegalPage({ page, onBack }: LegalPageProps) {
   return (
     <main className="legal-page fade-in">
       <div className="legal-header">
-        <button className="legal-back-btn" onClick={onBack}>
-          <span aria-hidden="true">←</span> Back to Test
-        </button>
-        <p className="legal-updated">Last updated: November 12, 2026</p>
+        {onBack && (
+          <button className="legal-back-btn" onClick={onBack}>
+            <span aria-hidden="true">←</span> Back to Test
+          </button>
+        )}
+        <p className="legal-updated">Last updated: December 5, 2026</p>
         <h1>{details.title}</h1>
         <p className="legal-intro">{details.intro}</p>
       </div>
@@ -67,10 +69,22 @@ export default function LegalPage({ page, onBack }: LegalPageProps) {
           <section>
             <h2>Advertising and third parties</h2>
             <p>
-              TypeBlitz uses Google AdSense. Google and its partners may use cookies or similar
-              technologies to serve and measure advertising in accordance with their own policies and
-              your available choices. Firebase provides authentication services. Requests to these
-              providers are governed by their respective privacy policies.
+              TypeBlitz shows ads from Google AdSense on its guide and reference pages. Third-party
+              vendors, including Google, use cookies to serve ads based on your prior visits to this
+              website or other websites. Google's use of advertising cookies enables it and its partners
+              to serve ads to you based on your visits to TypeBlitz and/or other sites on the Internet.
+            </p>
+            <p>
+              You may opt out of personalised advertising by visiting{' '}
+              <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">Google Ads Settings</a>.
+              You can also opt out of some third-party vendors' use of cookies for personalised advertising at{' '}
+              <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer">aboutads.info</a>.
+              For more detail, see{' '}
+              <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">how Google uses information from sites that use its services</a>.
+            </p>
+            <p>
+              Firebase provides authentication services. Requests to these providers are governed by
+              their respective privacy policies.
             </p>
           </section>
           <section>
